@@ -1,5 +1,5 @@
 ---
-name: db-design-interview
+name: database-design
 description: >
   An interactive database design interviewer for relational databases (PostgreSQL, MySQL, SQL Server).
   Conducts a thorough, multi-phase interview to discover entities, user flows, access patterns, edge

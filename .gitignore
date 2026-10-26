@@ -44,3 +44,10 @@ scripts/windows/wt-config.sh
 
 # Machine-specific .cmd config
 scripts/windows/bin/wt-config.cmd
+
+# Repo-local Python venv (created by local setup, never committed)
+.venv/
+
+# Local backup of the original (entire-CLI) hook settings
+.claude/settings.json.entire-backup
+

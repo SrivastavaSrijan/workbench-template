@@ -12,6 +12,15 @@ PLAN_DIR="${1:?Usage: judge-claude.sh <plan-dir> <prompt-file>}"
 PROMPT_FILE="${2:?Usage: judge-claude.sh <plan-dir> <prompt-file>}"
 TIMEOUT="${FORGE_JUDGE_TIMEOUT:-90}"
 
+# Portable timeout: GNU coreutils `timeout` is not present on stock macOS.
+if command -v timeout &>/dev/null; then
+    run_with_timeout() { timeout "$@"; }
+elif command -v gtimeout &>/dev/null; then
+    run_with_timeout() { gtimeout "$@"; }
+else
+    run_with_timeout() { shift; "$@"; }
+fi
+
 # Check claude is available
 if ! command -v claude &>/dev/null; then
     echo '{"error": "claude CLI not found", "fallback": false}' >&2
@@ -37,7 +46,7 @@ FULL_PROMPT="$PROMPT
 $(cat "$CONTEXT_FILE")"
 
 # Claude CLI uses -p for non-interactive prompt
-if output=$(timeout "$TIMEOUT" claude -p "$FULL_PROMPT" --model sonnet 2>/dev/null); then
+if output=$(run_with_timeout "$TIMEOUT" claude -p "$FULL_PROMPT" --model sonnet 2>/dev/null); then
     if [ -n "$output" ]; then
         echo "$output"
         exit 0

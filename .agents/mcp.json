@@ -1,4 +1,9 @@
 {
   "$schema": "https://json.schemastore.org/mcp-config.json",
-  "mcpServers": {}
+  "mcpServers": {
+    "opentabs": {
+      "command": "opentabs",
+      "args": ["start", "--stdio"]
+    }
+  }
 }

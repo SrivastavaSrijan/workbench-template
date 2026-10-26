@@ -10,6 +10,15 @@ PROMPT_FILE="${2:?Usage: judge-gemini.sh <plan-dir> <prompt-file>}"
 TIMEOUT="${FORGE_JUDGE_TIMEOUT:-60}"
 MAX_RETRIES="${FORGE_JUDGE_RETRIES:-2}"
 
+# Portable timeout: GNU coreutils `timeout` is not present on stock macOS.
+if command -v timeout &>/dev/null; then
+    run_with_timeout() { timeout "$@"; }
+elif command -v gtimeout &>/dev/null; then
+    run_with_timeout() { gtimeout "$@"; }
+else
+    run_with_timeout() { shift; "$@"; }
+fi
+
 # Check gemini is installed
 if ! command -v gemini &>/dev/null; then
     echo '{"error": "gemini CLI not found", "fallback": true}' >&2
@@ -33,7 +42,7 @@ PROMPT=$(cat "$PROMPT_FILE")
 
 # Retry loop
 for attempt in $(seq 1 $MAX_RETRIES); do
-    if output=$(timeout "$TIMEOUT" bash -c "cat '$CONTEXT_FILE' | gemini -p '$PROMPT'" 2>/dev/null); then
+    if output=$(run_with_timeout "$TIMEOUT" bash -c "cat '$CONTEXT_FILE' | gemini -p '$PROMPT'" 2>/dev/null); then
         if [ -n "$output" ]; then
             echo "$output"
             exit 0
